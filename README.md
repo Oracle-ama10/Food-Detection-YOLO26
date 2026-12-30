@@ -204,9 +204,9 @@ ffmpeg -i video_phone.mp4 -vf fps=2 frame/images/phone_%04d.jpg
 
 | รายการ | ค่า |
 |---|---|
-| จำนวนภาพที่ Label ทั้งหมด | `<<กรอก: เช่น 150>>` ภาพ |
-| Train | `<<กรอก>>` ภาพ |
-| Validation | `<<กรอก>>` ภาพ |
+| จำนวนภาพที่ Label ทั้งหมด | 122 ภาพ |
+| Train | 97 ภาพ |
+| Validation | 25 ภาพ |
 | อัตราส่วน Train / Val | 80 / 20 (seed = 42) |
 | จำนวน Class | 3 |
 
@@ -247,12 +247,12 @@ python 02-train.py
 
 | Parameter | ค่า |
 |---|---|
-| โมเดลตั้งต้น | `<<กรอก: yolo26n.pt หรือ yolo26s.pt>>` |
+| โมเดลตั้งต้น | `yolo26s.pt` (รอบแรกใช้ `yolo26n.pt`) |
 | Epochs | 100 |
 | Image size | 640 |
 | Optimizer | MuSGD |
 | Device | GPU (`device=0`) |
-| Augmentation | `<<กรอกให้ตรงกับไฟล์ เช่น fliplr=0.5, mosaic=1.0, mixup=0.1, close_mosaic=10 (และค่า degrees / shear / perspective ที่ใช้)>>` |
+| Augmentation | `fliplr=0.5`, `flipud=0.0`, `mosaic=1.0`, `mixup=0.1`, `close_mosaic=10`, `degrees=0`, `shear=0`, `perspective=0` |
 
 ผลการ Train จะถูกบันทึกที่ `runs/detect/<ชื่อรอบ>/weights/best.pt` จากนั้น copy มาไว้ที่โฟลเดอร์หลักเป็น `best.pt`
 
@@ -279,18 +279,20 @@ Validation Set: 25 ภาพ, 227 กรอบ (HOIJOR 75 / MEATBALL 75 / SAUSAG
 
 จากผลรอบแรกพบว่า **SAUSAGE** ตรวจจับได้แย่กว่า Class อื่นชัดเจน (ความมั่นใจต่ำและกรอบหลวม) จึงปรับการ Train ดังหัวข้อ Notes
 
-### รอบล่าสุด (v2)
+### รอบล่าสุด (v2: yolo26s, 100 epochs)
 
 | Class | Precision | Recall | mAP50 | mAP50-95 |
 |---|---:|---:|---:|---:|
-| **all** | `<<กรอก>>` | `<<กรอก>>` | `<<กรอก>>` | `<<กรอก>>` |
-| HOIJOR | `<<กรอก>>` | `<<กรอก>>` | `<<กรอก>>` | `<<กรอก>>` |
-| MEATBALL | `<<กรอก>>` | `<<กรอก>>` | `<<กรอก>>` | `<<กรอก>>` |
-| SAUSAGE | `<<กรอก>>` | `<<กรอก>>` | `<<กรอก>>` | `<<กรอก>>` |
+| **all** | 0.953 | 0.921 | 0.950 | 0.531 |
+| HOIJOR | 0.980 | 1.000 | 1.000 | 0.623 |
+| MEATBALL | 1.000 | 0.996 | 1.000 | 0.590 |
+| SAUSAGE | 0.879 | 0.766 | 0.850 | 0.381 |
+
+วัดจาก `best.pt` กับ Validation Set ชุดเดิม (25 ภาพ) ค่า mAP50 ของ SAUSAGE เพิ่มจาก 0.569 เป็น 0.850 แต่ยังเป็น Class ที่แม่นน้อยที่สุด
 
 ### กราฟและตัวอย่างผลลัพธ์
 
-**Confusion Matrix**
+**Confusion Matrix** (v2, นับเฉพาะกรอบที่ความมั่นใจตั้งแต่ 0.25)
 
 ![Confusion Matrix](images/confusion_matrix.png)
 
@@ -381,7 +383,7 @@ python 05-test-camera.py
 
 | ชื่อ - นามสกุล | รหัสนักศึกษา |
 |---|---|
-| `<<นายภูริณัฐ เต๋จ๊ะ>>` | `<<67543210022-9>>` |
+| นายภูริณัฐ เต๋จ๊ะ | 67543210022-9 |
 
 ---
 
